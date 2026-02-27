@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌌 Comet OS - Beta Desktop Environment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0e27;
+            color: #61f;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .banner {
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1a3e 100%);
+            border-bottom: 2px solid #61f;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .banner-text {
+            color: #61f;
+            font-size: 14px;
+            line-height: 1.5;
+            text-shadow: 0 0 10px rgba(97, 17, 255, 0.5);
+        }
+
+        .banner-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #61f;
+            margin: 10px 0;
+        }
+
+        .terminal {
+            flex: 1;
+            background: #0a0e27;
+            color: #61f;
+            padding: 20px;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .output-line {
+            margin: 5px 0;
+            color: #fff;
+        }
+
+        .system-line {
+            color: #61f;
+        }
+
+        .success-line {
+            color: #0f0;
+        }
+
+        .warning-line {
+            color: #ffff00;
+        }
+
+        .command-line {
+            color: #61f;
+            margin: 10px 0 0 0;
+            display: flex;
+        }
+
+        .prompt {
+            color: #61f;
+            margin-right: 10px;
+        }
+
+        .input-line {
+            flex: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        input {
+            background: transparent;
+            border: none;
+            color: #61f;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            width: 100%;
+            outline: none;
+        }
+
+        input::placeholder {
+            color: #333;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 16px;
+            background: #61f;
+            margin-left: 5px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .info-text {
+            color: #888;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        /* Scrollbar styling */
+        .terminal::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .terminal::-webkit-scrollbar-track {
+            background: #0a0e27;
+        }
+
+        .terminal::-webkit-scrollbar-thumb {
+            background: #61f;
+            border-radius: 4px;
+        }
+
+        .terminal::-webkit-scrollbar-thumb:hover {
+            background: #8844ff;
+        }
+
+        /* Desktop and window styles */
+        #desktop {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #000; /* could use a space image */
+            z-index: 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            padding: 20px;
+        }
+        .icon {
+            width: 80px;
+            text-align: center;
+            color: #61f;
+            cursor: pointer;
+            margin: 20px;
+            display: inline-block;
+        }
+        .icon:hover {
+            color: #fff;
+        }
+        .icon-image {
+            font-size: 40px;
+        }
+        .icon-label {
+            margin-top: 5px;
+            font-size: 12px;
+        }
+        .window {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            max-width: 800px;
+            background: #0a0e27;
+            border: 2px solid #61f;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            display: none;
+            z-index: 100;
+        }
+        .window .container {
+            height: auto;
+            display: block;
+        }
+        .title-bar {
+            background: #1a1a3e;
+            color: #61f;
+            padding: 5px 10px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+        }
+        .close-btn {
+            cursor: pointer;
+            padding: 0 5px;
+        }
+    </style>
+</head>
+<body>
+    <div id="desktop">
+        <div class="icon" data-app="terminal">
+            <div class="icon-image">🖥️</div>
+            <div class="icon-label">Terminal</div>
+        </div>
+        <div class="icon" data-app="filemanager">
+            <div class="icon-image">📁</div>
+            <div class="icon-label">Files</div>
+        </div>
+    </div>
+
+    <div class="window" id="terminalWindow">
+        <div class="title-bar">Milky Way Terminal <span class="close-btn">✖</span></div>
+        <div class="container">
+            <div class="banner">
+                <div class="banner-text">
+                    ╔════════════════════════════════════╗<br>
+                    <div class="banner-title">🌌 COMET OS - BETA v0.1.0 🌌</div>
+                    Cyber‑security focused · Live/VM/ISO ready<br>
+                    Space‑themed desktop environment<br>
+                    ╚════════════════════════════════════╝
+                </div>
+            </div>
+
+            <div class="terminal" id="terminal">
+                <div class="system-line">Initializing Milky Way Terminal and Comet OS environment...</div>
+                <div class="success-line">✓ Core systems online</div>
+                <div class="success-line">✓ Nebula interface ready</div>
+                <div class="success-line">✓ Cyber‑security modules loaded</div>
+                <div class="warning-line">⚠️  Comet OS is running in live mode; all changes are ephemeral (snapshot rollback available).</div>
+                <div style="color: #888; margin-top: 15px; font-size: 12px;">Type 'help' for available commands</div>
+            </div>
+
+            <div class="command-line">
+                <div class="prompt">astro@milkyway&gt;</div>
+                <div class="input-line">
+                    <input type="text" id="commandInput" placeholder="Enter command..." autocomplete="off">
+                </div>
+            </div>
+
+            <div class="info-text">
+                Milky Way Terminal (Comet OS beta) — Cybersecurity distro. VM/ISO safe; live session changes revert.
+            </div>
+            <div class="info-text">
+                Basic features: package manager, user accounts, firewall, updates, system info, sandboxing, snapshots, malware scanning, network tools and pen‑testing utilities.
+            </div>
+        </div>
+    </div>
+
+    <div class="window" id="fileWindow">
+        <div class="title-bar">File Manager <span class="close-btn">✖</span></div>
+        <div class="container">
+            <div class="terminal" style="color:#fff; padding:20px;">
+                📁 File manager mockup (coming soon)
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const terminal = document.getElementById('terminal');
+        const commandInput = document.getElementById('commandInput');
+
+        // Command definitions
+        const commands = {
+            help: {
+                execute: () => {
+                    return `Available commands:
+  install_package &lt;name&gt;   - Simulate installing a package
+  update_system            - Simulate system update
+  firewall_enable          - Activate the Starshield firewall
+  audit_security           - Run a security audit
+  scan_network             - Scan the local network
+  run_pen_test_tool &lt;tool&gt; - Run a simulated penetration test tool
+  system_info              - Display system configuration
+  antivirus_scan           - Perform malware scan
+  sandbox_run &lt;cmd&gt;       - Execute command in isolated sandbox
+  snapshot_restore         - Revert live session to baseline (ephemeral)
+  create_user &lt;name&gt;       - Simulate adding a new user
+  live_mode                - Show live session warning
+  clear                    - Clear terminal
+  help                     - Show this help message`;
+                }
+            },
+
+            install_package: {
+                execute: (args) => {
+                    if (!args) return "Usage: install_package &lt;name&gt;";
+                    return `⟡ Installing package: ${args}...\n✓ ${args} installed (simulated)`;
+                }
+            },
+            update_system: {
+                execute: () => {
+                    return `⟡ Updating Comet OS packages...\n✓ System up to date (simulated)`;
+                }
+            },
+            firewall_enable: {
+                execute: () => {
+                    return `⟡ Enabling Starshield firewall...\n✓ Firewall is active`;
+                }
+            },
+            audit_security: {
+                execute: () => {
+                    return `⟡ Running system security audit...\n✓ Audit complete: no critical issues found (simulated)`;
+                }
+            },
+            scan_network: {
+                execute: () => {
+                    return `⟡ Scanning local network for hosts...\n✓ Displaying 192.168.1.1 - 192.168.1.254 (simulated)`;
+                }
+            },
+            run_pen_test_tool: {
+                execute: (args) => {
+                    if (!args) return "Usage: run_pen_test_tool &lt;tool&gt;";
+                    return `⟡ Launching penetration test tool: ${args}\n✓ ${args} executed (simulated)`;
+                }
+            },
+            system_info: {
+                execute: () => {
+                    return `⟡ Gathering system information...\n✓ Hostname: comet-beta\n✓ Kernel: 5.x (simulated)\n✓ Uptime: 0h 12m (simulated)`;
+                }
+            },
+            antivirus_scan: {
+                execute: () => {
+                    return `⟡ Running malware scan...\n✓ No threats detected (simulated)`;
+                }
+            },
+            sandbox_run: {
+                execute: (args) => {
+                    if (!args) return "Usage: sandbox_run <command>";
+                    return `⟡ Executing '${args}' in isolated sandbox...\n✓ Completed (simulated)`;
+                }
+            },
+            snapshot_restore: {
+                execute: () => {
+                    return `⟡ Restoring live session to baseline snapshot...\n✓ Snapshot applied (simulated)`;
+                }
+            },
+            create_user: {
+                execute: (args) => {
+                    if (!args) return "Usage: create_user &lt;username&gt;";
+                    return `⟡ Creating user account '${args}'...\n✓ User '${args}' added to the system (simulated)`;
+                }
+            },
+            live_mode: {
+                execute: () => {
+                    return `⚠️  Comet OS is running in live mode; changes are ephemeral.`;
+                }
+            },
+            clear: {
+                execute: () => {
+                    terminal.innerHTML = '';
+                    return null;
+                }
+            }
+        };
+
+        function addOutput(text, className = 'output-line') {
+            const line = document.createElement('div');
+            line.className = className;
+            line.innerHTML = text;
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function processCommand(input) {
+            const parts = input.trim().split(' ');
+            const cmd = parts[0].toLowerCase();
+            const args = parts.slice(1).join(' ');
+
+            if (!cmd) return;
+
+            // Add command to output
+            const cmdDisplay = document.createElement('div');
+            cmdDisplay.className = 'command-line';
+            cmdDisplay.innerHTML = `<span class="prompt">astro@milkyway&gt;</span> ${input}`;
+            terminal.appendChild(cmdDisplay);
+
+            if (commands[cmd]) {
+                const result = commands[cmd].execute(args);
+                if (result) {
+                    const lines = result.split('\n');
+                    lines.forEach(line => {
+                        if (line.includes('✓')) {
+                            addOutput(line, 'success-line');
+                        } else if (line.includes('⟡') || line.includes('⚠️')) {
+                            addOutput(line, 'system-line');
+                        } else if (line.includes('Usage:')) {
+                            addOutput(line, 'warning-line');
+                        } else {
+                            addOutput(line, 'output-line');
+                        }
+                    });
+                }
+            } else {
+                addOutput(`Unknown command: ${cmd}. Type 'help' for a list of commands.`, 'warning-line');
+            }
+
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        commandInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const input = commandInput.value;
+                processCommand(input);
+                commandInput.value = '';
+            }
+        });
+
+        // Focus input on load
+        commandInput.focus();
+
+        // desktop icon and window management
+        function showWindow(id) {
+            const w = document.getElementById(id);
+            if (w) w.style.display = 'block';
+        }
+        function hideWindow(id) {
+            const w = document.getElementById(id);
+            if (w) w.style.display = 'none';
+        }
+
+        document.querySelectorAll('.icon').forEach(icon => {
+            icon.addEventListener('click', () => {
+                const app = icon.dataset.app;
+                if (app === 'terminal') {
+                    showWindow('terminalWindow');
+                    commandInput.focus();
+                }
+                if (app === 'filemanager') {
+                    showWindow('fileWindow');
+                }
+            });
+        });
+
+        document.querySelectorAll('.close-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const win = btn.closest('.window');
+                if (win) win.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>
